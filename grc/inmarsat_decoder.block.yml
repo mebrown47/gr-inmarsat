@@ -1,0 +1,169 @@
+id: inmarsat_decoder
+label: Inmarsat L-Band Decoder
+category: '[Inmarsat]'
+flags: [ python ]
+
+parameters:
+-   id: samp_rate
+    label: Sample Rate (Hz)
+    dtype: float
+    default: samp_rate
+
+-   id: center_freq
+    label: Center Frequency (Hz)
+    dtype: float
+    default: 1545.5e6
+
+-   id: plan
+    label: Satellite Plan
+    dtype: enum
+    default: i4f3
+    options: [none, i4f3, i3f5, alphasat, all]
+    option_labels: ['None (Manual Channels)', 'I-4 F3 (98°W Americas)', 'I-3 F5 (54°W Atlantic)', 'Alphasat (25°E Europe/Africa)', 'All Known Satellites']
+
+-   id: channels
+    label: Manual / Extra Channels
+    dtype: string
+    default: ''
+
+-   id: auto_scan
+    label: Auto-Scan Carriers
+    dtype: enum
+    default: 'False'
+    options: ['False', 'True']
+    option_labels: ['Disabled', 'Enabled (Discover Carriers)']
+
+-   id: output_format
+    label: Output Format
+    dtype: enum
+    default: text
+    options: [text, pmt_dict, json_pdu]
+    option_labels: ['Pretty Text (Message Debug / Console)', 'PMT Dict (GNU Radio Messages)', 'JSON PDU (UDP / ZMQ / File)']
+
+-   id: hide_acks
+    label: ACARS Link ACKs (_d)
+    dtype: enum
+    default: 'False'
+    options: ['False', 'True']
+    option_labels: ['Include All Messages', 'Hide Empty _d ACKs']
+
+-   id: live_mode
+    label: Input Mode
+    dtype: enum
+    default: 'True'
+    options: ['True', 'False']
+    option_labels: ['Live SDR (Non-blocking)', 'File Playback (Synchronous + Flush)']
+
+-   id: append_newline
+    label: Append Newline (JSON)
+    category: Advanced
+    dtype: enum
+    default: 'False'
+    options: ['False', 'True']
+    option_labels: ['No (UDP Datagrams)', 'Yes (JSONL Files / TCP)']
+    hide: ${ 'none' if output_format == 'json_pdu' else 'all' }
+
+-   id: emit_data
+    label: Emit Aero User Data
+    category: Advanced
+    dtype: bool
+    default: 'False'
+
+-   id: emit_bulletins
+    label: Emit STD-C Bulletins
+    category: Advanced
+    dtype: bool
+    default: 'False'
+
+-   id: raw_blocks
+    label: Raw ACARS Blocks (No Reassembly)
+    category: Advanced
+    dtype: bool
+    default: 'False'
+
+-   id: scan_period_s
+    label: Auto-Scan Period (s)
+    category: Advanced
+    dtype: float
+    default: '30.0'
+    hide: ${ 'none' if str(auto_scan) == 'True' else 'part' }
+
+-   id: stats_interval_s
+    label: Diag Stats Interval (s)
+    category: Advanced
+    dtype: float
+    default: '30.0'
+
+-   id: threads
+    label: Worker Threads (0=Auto)
+    category: Advanced
+    dtype: int
+    default: '0'
+
+-   id: source_name
+    label: Source Label
+    category: Advanced
+    dtype: string
+    default: 'gnuradio'
+    hide: part
+
+-   id: lib_path
+    label: libinmarsat Path (Optional)
+    category: Advanced
+    dtype: string
+    default: ''
+    hide: part
+
+inputs:
+-   domain: stream
+    dtype: complex
+
+outputs:
+-   domain: message
+    id: out
+    optional: true
+-   domain: message
+    id: diag
+    optional: true
+
+templates:
+    imports: from gnuradio import inmarsat
+    make: |-
+        inmarsat.inmarsat_decoder(
+            samp_rate=${samp_rate},
+            center_freq=${center_freq},
+            plan=${repr(plan)},
+            channels=${channels},
+            auto_scan=${auto_scan},
+            output_format=${repr(output_format)},
+            hide_acks=${hide_acks},
+            live_mode=${live_mode},
+            append_newline=${append_newline},
+            emit_data=${emit_data},
+            emit_bulletins=${emit_bulletins},
+            raw_blocks=${raw_blocks},
+            scan_period_s=${scan_period_s},
+            stats_interval_s=${stats_interval_s},
+            threads=${threads},
+            source_name=${source_name},
+            lib_path=${lib_path},
+        )
+    callbacks:
+    - set_output_format(${repr(output_format)})
+
+documentation: |-
+    Multi-channel Inmarsat L-band decoder supporting:
+      - Aero-H+ 10.5 kbit/s OQPSK (with optional libacars-2 FANS-1/A CPDLC & ADS-C)
+      - Aero-L 600 & 1200 bit/s MSK P-channels
+      - STD-C NCS TDM 1200 Bd BPSK (SafetyNET / FleetNET EGC)
+
+    Manual / Extra Channels syntax (comma-separated):
+      "1545.1697:aerol600, 1546.005:aero, 1537.700:stdc"
+    Baseband / offset syntax (Hz relative to center_freq):
+      "0:aerol600" or "+2500:aerol600, -2500:aerol600"
+
+    Connect 'out' to Message Debug, Socket PDU (UDP/TCP), ZMQ PUB Message Sink,
+    or custom Python message blocks. Connect optional 'diag' for per-channel
+    lock/SNR/BER telemetry and auto-scan add/drop notices.
+
+file_format: 1

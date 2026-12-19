@@ -1,0 +1,143 @@
+options:
+  parameters:
+    author: Mike Brown
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: MIT
+    description: Live Inmarsat L-band multi-channel decoder (Aero ACARS/CPDLC + STD-C EGC) using GNU Radio 3.10 Soapy RTLSDR Source
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: no_gui
+    hier_block_src_path: '.:'
+    id: inmarsat_rtlsdr_soapy
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Inmarsat L-Band Decoder (RTL-SDR)
+    window_size: (1280,720)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: '2.56 MS/s covers Aero-L + Aero-H+ on I-4 F3 cleanly on RTL-SDR'
+    value: '2560000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 12]
+    rotation: 0
+    state: enabled
+
+- name: center_freq
+  id: variable
+  parameters:
+    comment: '1545.5 MHz covers 1544.2-1546.8 MHz (Aero-L 1545.0-1545.2 + Aero-H+ 1546.0-1546.1 MHz). For STD-C use 1538.5e6 (I-4 F3) or 1537.5e6 (Alphasat).'
+    value: '1545.5e6'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [320, 12]
+    rotation: 0
+    state: enabled
+
+- name: soapy_rtlsdr_source_0
+  id: soapy_rtlsdr_source
+  parameters:
+    affinity: ''
+    agc: 'False'
+    alias: ''
+    bias: 'False'
+    bufflen: '16384'
+    center_freq: center_freq
+    comment: 'Enable Bias Tee if using an active L-band patch / LNA'
+    dev_args: ''
+    freq_correction: '0'
+    gain: '40'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    type: fc32
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [56, 200]
+    rotation: 0
+    state: enabled
+
+- name: inmarsat_decoder_0
+  id: inmarsat_decoder
+  parameters:
+    affinity: ''
+    alias: ''
+    append_newline: 'False'
+    auto_scan: 'False'
+    center_freq: center_freq
+    channels: ''
+    comment: 'Pick your Satellite Plan (I-4 F3, I-3 F5, Alphasat) or enter manual channels'
+    emit_bulletins: 'False'
+    emit_data: 'False'
+    hide_acks: 'True'
+    lib_path: ''
+    live_mode: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    output_format: text
+    plan: i4f3
+    raw_blocks: 'False'
+    samp_rate: samp_rate
+    scan_period_s: '30.0'
+    source_name: gnuradio
+    stats_interval_s: '30.0'
+    threads: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [384, 152]
+    rotation: 0
+    state: enabled
+
+- name: blocks_message_debug_0
+  id: blocks_message_debug
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Prints decoded ACARS / CPDLC / EGC messages and periodic channel stats'
+    en_uvec: 'True'
+    log_level: info
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [768, 200]
+    rotation: 0
+    state: enabled
+
+connections:
+- [soapy_rtlsdr_source_0, '0', inmarsat_decoder_0, '0']
+- [inmarsat_decoder_0, out, blocks_message_debug_0, print]
+- [inmarsat_decoder_0, diag, blocks_message_debug_0, print]
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.9.2

@@ -1,0 +1,20 @@
+gr-inmarsat
+Copyright (c) 2026 Mike Brown. MIT License (see LICENSE).
+
+The DSP and decoders in core/ are ported from Mike Brown's SDR Workbench (Apache-2.0) and
+inmarsat-rx, licensed here under the MIT License with zero FFTW3 or external DSP dependencies.
+
+Acknowledgements:
+- Jonathan Olds, Copyright 2015-2019: JAERO (https://github.com/jontio/JAERO, MIT License).
+  core/aero.c follows JAERO's Aero P-channel scrambler, interleaver, CRC, frame layouts (10.5k
+  and 600/1200 bit/s), ISU/SSU reassembly and ACARS parsing. core/msk.c is an independent
+  implementation.
+- core/stdc.c is an independent clean-room implementation from the published Inmarsat STD-C
+  frame structure; protocol constants were cross-checked against inmarsat-sniffer as a reference
+  only (no code copied).
+- Optional libacars-2 (Tomasz Lemiech, MIT License) decodes FANS-1/A CPDLC, ADS-C, and other
+  ARINC 622 ACARS applications when linked at build time.
+
+Note on GNU Radio runtime: gr-inmarsat's source code is MIT-licensed. When executed inside
+GNU Radio (GPLv3), GNU Radio's runtime license applies to the combined runtime environment;
+the standalone C11 decoder library (libinmarsat) has zero GNU Radio dependencies.
